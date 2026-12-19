@@ -104,7 +104,14 @@
 
   /* ---------- docentes: email + contraseña (+ clave docente al registrarse) ---------- */
   SRV.docenteRegistro = async function ({ email, clave, nombre, claveDocente }) {
-    const r = chk(await sb.auth.signUp({ email: String(email).trim(), password: clave, options: { data: { nombre } } }));
+    email = String(email).trim();
+    let r = await sb.auth.signUp({ email, password: clave, options: { data: { nombre } } });
+    // si la cuenta ya existía (un intento anterior que no terminó), entra con esa misma contraseña y completa el registro
+    if (r.error && /already registered|already exists/i.test(r.error.message || '')) {
+      r = await sb.auth.signInWithPassword({ email, password: clave });
+      if (r.error) throw new Error('Ese mail ya tiene cuenta, pero la contraseña no coincide.');
+    }
+    r = chk(r);
     if (!r.session) throw new Error('Falta apagar "Confirm email" en Supabase.');
     SRV.sesion = r.session;
     const x = await sb.rpc('registrar_docente', { p_nombre: nombre, p_clave: claveDocente });
@@ -117,7 +124,7 @@
     const r = chk(await sb.auth.signInWithPassword({ email: String(email).trim(), password: clave }));
     SRV.sesion = r.session;
     await SRV.cargarPerfil();
-    if (!SRV.perfil) throw new Error('Esta cuenta no terminó el registro de docente.');
+    if (!SRV.perfil) { await sb.auth.signOut(); SRV.sesion = null; throw new Error('Esta cuenta no terminó el registro. Tocá "Primera vez" y completá con el mismo mail y contraseña, tu nombre y la clave de docente.'); }
     return SRV.perfil;
   };
 
