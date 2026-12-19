@@ -126,7 +126,7 @@
     const r = chk(await sb.auth.signInWithPassword({ email: String(email).trim(), password: clave }));
     SRV.sesion = r.session;
     await SRV.cargarPerfil();
-    if (!SRV.perfil) { await sb.auth.signOut(); SRV.sesion = null; throw new Error('Esta cuenta no terminó el registro. Tocá "Primera vez" y completá con el mismo mail y contraseña, tu nombre y la clave de docente.'); }
+    if (!SRV.perfil) { await sb.auth.signOut(); SRV.sesion = null; throw new Error('Esta cuenta no terminó el registro. Tocá "Primera vez" y completá con el mismo mail y contraseña, tu nombre y la clave de docente.' + (SRV.errorPerfil ? ' (Detalle: ' + SRV.errorPerfil + ')' : '')); }
     return SRV.perfil;
   };
 
