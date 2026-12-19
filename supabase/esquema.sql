@@ -169,5 +169,13 @@ create policy "docentes cargan contenido" on public.contenido for insert
 create policy "docentes editan contenido" on public.contenido for update
   using (public.es_docente()) with check (public.es_docente() and editado_por = auth.uid());
 
+-- ---------- permisos para la app (Supabase ya no los da solo en tablas nuevas) ----------
+-- Las reglas por fila de arriba siguen decidiendo qué filas ve cada uno.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.perfiles, public.cursos, public.inscripciones, public.progreso, public.contenido to authenticated;
+grant select on public.contenido to anon;
+revoke all on public.config from anon, authenticated;
+grant execute on all functions in schema public to anon, authenticated;
+
 -- ---------- CAMBIÁ ESTA CLAVE antes de correr ----------
 insert into public.config (clave_docente) values ('CAMBIAR-ESTA-CLAVE');
