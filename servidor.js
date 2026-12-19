@@ -28,6 +28,7 @@
     if (/Email not confirmed/i.test(m)) return 'Falta apagar "Confirm email" en Supabase.';
     if (/duplicate key.*usuario/i.test(m)) return 'Ese nombre de usuario ya está tomado en el curso.';
     if (/Password should be/i.test(m)) return 'La contraseña es muy corta (mínimo 6 caracteres).';
+    if (/signups? (are |is )?(disabled|not allowed)/i.test(m)) return 'El servidor no permite registrarse: en Supabase activá "Allow new users to sign up" y el proveedor Email.';
     if (/rate limit/i.test(m)) return 'Demasiados intentos seguidos. Esperá un minuto.';
     if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No hay conexión con el servidor.';
     return m;
