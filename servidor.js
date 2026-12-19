@@ -64,6 +64,7 @@
     if (!uid) { SRV.perfil = null; SRV.cursos = []; return null; }
     const p = await sb.from('perfiles').select('id, rol, nombre').eq('id', uid).maybeSingle();
     SRV.perfil = p.data || null;
+    SRV.errorPerfil = p.error ? (p.error.message || String(p.error)) : null;
     if (SRV.perfil && SRV.perfil.rol === 'alumno') {
       const r = await sb.from('inscripciones').select('usuario, cursos(id, nombre, materia_id, codigo)').eq('alumno_id', uid);
       SRV.cursos = (r.data || []).map(x => Object.assign({ usuario: x.usuario }, x.cursos)).filter(x => x.id);
@@ -117,6 +118,7 @@
     const x = await sb.rpc('registrar_docente', { p_nombre: nombre, p_clave: claveDocente });
     if (x.error) { await sb.auth.signOut(); SRV.sesion = null; throw new Error(traducir(x.error)); }
     await SRV.cargarPerfil();
+    if (!SRV.perfil) throw new Error('La clave de docente fue aceptada, pero el servidor no devuelve tu perfil' + (SRV.errorPerfil ? ' (' + SRV.errorPerfil + ')' : '') + '. Revisá que el SQL se haya corrido completo.');
     return SRV.perfil;
   };
 
