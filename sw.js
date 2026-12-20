@@ -1,6 +1,6 @@
 /* Permite abrir la app sin señal: guarda una copia de los archivos.
    Al publicar cambios, subí el número de VERSION para que los celulares los bajen. */
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = 'tekna-' + VERSION;
 const BASE = [
   './', 'index.html', 'servidor.js', 'manifest.webmanifest',
